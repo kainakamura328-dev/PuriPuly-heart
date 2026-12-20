@@ -1,0 +1,81 @@
+# Product-area verification
+
+Choose the shortest path through the running app that reaches the changed behavior. For caption wrapping, start with [manual text](cli.md#manual-text). For missing speech captions, follow **one utterance** from capture to the display. Passing checks on unrelated inputs cannot establish that connection.
+
+## Shared entrypoints and evidence
+
+Match the loaded build and [CLI host](cli.md#entry-point-and-host-lifecycle) to the intended instance. Use the same `--config` for host and clients. A separate file alone does not isolate [runtime data](../src/puripuly_heart/runtime_layout.py), credentials, discovery, providers, telemetry, clipboard or output. Use synthetic inputs, disposable state and only authorized services and devices. On Windows, route Self OSC to an owned loopback sink even with OSC saved Off.
+
+**Interruption and recovery:** Interrupt work while it is still pending, then send a distinct input. Silence alone cannot distinguish suppression of stale output from a broken restart. [Retained diagnostics](cli.md#retained-diagnostics-and-delivery-health) can help locate the last successful handoff.
+
+**Comparisons:** Keep inputs and environment fixed, name the start and end of the measured interval, and retain failed runs. Screenshots and GPU readbacks can change the timing you are measuring.
+
+**Windows source GUI:** From the checkout, run `uv sync --locked --extra dev --extra build`, then `pwsh -File scripts/ci/build-flet-dev-client.ps1` for the custom Flutter controls. Launch with `uv run --locked python -m puripuly_heart.main run-gui`. Restart after Python changes; rebuild the [client](../scripts/ci/build-flet-dev-client.ps1) after wheel or Flutter changes.
+
+### Isolated Windows GUI from an agent
+
+Use a persistent Python cell. In a **copy** of the environment, point `USERPROFILE` at a temporary `profile`, `APPDATA` and `LOCALAPPDATA` at its `AppData\Roaming` and `AppData\Local`, and `FLET_APP_STORAGE_DATA`, `FLET_APP_STORAGE_CACHE` and `FLET_APP_STORAGE_TEMP` at separate directories inside it. Create the directories and disposable settings file `config` there.
+
+```python
+entry = [str(Path(".venv/Scripts/python.exe").resolve()), "-m", "puripuly_heart.main"]
+with (profile / "gui.log").open("wb") as log:
+    gui = subprocess.Popen([*entry, "--config", str(config), "run-gui"], env=env,
+                           stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+client = [*entry, "cli", "--config", str(config)]
+```
+
+Within a startup deadline, check `gui.poll()` for early exit and run `[*client, "app", "status"]` with `env=env` and a timeout. Read `gui.log` on failure. For visual checks, observe the window itself. If the display is off, ask the owner to wake it. Stop with `[*client, "app", "stop"]` in the same environment with a timeout, then `gui.wait(timeout=15)` before cleanup.
+
+## Settings and application management
+
+Change a preference in Settings or via [CLI](cli.md#settings-and-runtime-state). An accepted request may still be pending. Compare the [terminal result](cli.md#operation-results-and-retries), saved preference and [active resource](architecture.md). Restart on the same state to check persistence. A saved provider need not be connected.
+
+For an incoming [OSC setting](vrchat-osc.md), use owned loopback ports and echo the advertised initial value before editing. Startup synchronization can otherwise ignore the change.
+
+## Speech recognition and translation
+
+Feed a known phrase through Self or, with consent, Peer. Match the channel and turn in [events](cli.md#events-and-privacy) from final transcript to translation. A [prepared recording](../benchmarks/asr/README.md#prepared-application-input) supplied at the capture source exercises voice detection, recognition and publication without a physical microphone.
+
+[Audio tests](cli.md#peer-capture-and-audio-tests) stop before recognition. [Backend probes](cli.md#independent-component-checks) bypass capture and publication. [Voice command interpretation](cli.md#voice-input) starts with a transcript and returns a plan without executing it.
+
+For local CPU ASR changes, run the [Japanese benchmark](../benchmarks/asr/README.md) on frozen inputs and compare candidates serially on the same machine. Keep hint modes and the term suite separate from the no-hint primary cells, freeze protocol files before inference, and record runtime evidence and judge spend. Benchmark output does not establish application capture, caption publication or translation behavior; observe those through the running app.
+
+## Captions and output
+
+Submit known text and inspect wrapping, clipping and order on the target surface. For a stale VR caption, match the [scene revision](architecture.md#output-and-context) to the [native submission](../native/overlay/README.md), then observe the display. An [OSC packet](vrchat-osc.md) establishes what was sent, not what VRChat displayed.
+
+For motion, the [desktop probe](../scripts/measure_desktop_caption_motion.py) can capture the window. The [VR probe](../scripts/measure_vr_caption_motion.py) measures application submissions, not when a frame reached the headset.
+
+### SteamVR without a physical headset
+
+SteamVR's Null Driver runs the real compositor without simulating streaming or headset optics. On Windows with [native build tools](../native/overlay/README.md#build-and-verification) and SteamVR installed:
+
+```powershell
+cargo build --locked --release --manifest-path native/overlay/Cargo.toml --example null_mirror --target-dir "$env:TEMP\ovt"
+$probe = "$env:TEMP\ovt\release\examples\null_mirror.exe"
+uv run --locked --extra dev --extra build python -m scripts.steamvr_null $probe
+```
+
+This checks isolation and readback without starting SteamVR. Reserve an idle session before live use. Add `--live` for calibration alone. If markers don't appear, change and disappear in both eyes under `build/steamvr-null/<run>`, the result is inconclusive.
+
+To observe the app, import `null_headset` from [scripts.steamvr_null](../scripts/steamvr_null.py) and pass the probe executable as a `Path`. Inside `with null_headset(probe) as vr:`, launch the app with `env={**app_env, **vr.env}`, sample both eyes with `vr.capture()` before and after input, then stop the app.
+
+## Image translation
+
+Offer a synthetic image. The offer alone must not upload it. Pull to authorize upload, then match the provider request and headset card to the same photo attempt. For a custom server, verify that `photo.test_coordinates` or the first automatic-coordinate photo sends a synthetic calibration image and that `photo.status` reports the saved coordinates.
+
+[Offline rendering](../native/overlay/README.md#offline-rendering) isolates masking and typesetting. Compare the original with `erased.png` for leftover source text, then `erased.png` with `composite.png` for translation placement. Check legibility in the headset.
+
+The [photo benchmark](../benchmarks/photo/README.md) uses the frozen v1 manifest at `%USERPROFILE%\Documents\dev\benchmark-data\puripuly-photo\v1\manifest.json` on the benchmark workstation, outside the checkout. Keep photos, responses and rounds private. Use only owner-approved paid keys for live comparisons.
+
+For [photo fonts](../native/overlay/README.md#offline-rendering), switch the source language with the network blocked or a font file corrupted. Photos still render with the bundled face; after recovery, the next photo uses the downloaded one without a restart.
+
+## Chatbot
+
+Ask Puri to change a caption setting. Compare the proposal with the request. After approval, check the tool result and effective setting, then send text to the affected surface. Declining a proposal is different from cancelling after the change took effect.
+
+The [chatbot benchmark](../benchmarks/chatbot/README.md) separates simulated tool use from live model quality. Neither establishes an app effect. For [isolated services](../services/agent-relay/README.md#local-development), verify [key cutover](https://github.com/kapitalismho/PuriPuly-heart/blob/817040b5db430fb048cd15e8e7a58782b1203236/audits/issue-567/migration.md) with a fresh proof after restart, not a cached token.
+
+## Build and packaging checks
+
+A source run can find fonts, models or DLLs missing from Setup. Trace the files loaded by the running app to the staged copy, not the checkout. The [Native Release workflow](../.github/workflows/release-native.yml) runs manually on `dev` for a verified tag and produces a draft, not a published or signed installation.

@@ -1,0 +1,40 @@
+name: Setup UV Environment
+description: Set up a pinned Python toolchain and sync the lockfile with uv.
+
+inputs:
+  python-version:
+    description: Exact Python version to install.
+    required: true
+  uv-version:
+    description: Exact uv version to install.
+    required: true
+  sync-args:
+    description: Arguments to pass to uv sync before the lock enforcement flag.
+    required: true
+  lock-mode:
+    description: Lock enforcement mode (frozen for release callers, locked for PR verification).
+    default: frozen
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install pinned uv
+      uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
+      with:
+        version: ${{ inputs.uv-version }}
+        python-version: ${{ inputs.python-version }}
+        enable-cache: "false"
+        cache-local-path: ${{ runner.temp }}/uv-cache
+
+    - name: Sync lockfile
+      shell: bash
+      run: uv sync ${{ inputs.sync-args }} --${{ inputs.lock-mode }}
+
+    - name: Report runner processors
+      shell: bash
+      run: python -c "import os; print(f'Runner CPUs = {os.cpu_count()}, process CPUs = {os.process_cpu_count()}')"

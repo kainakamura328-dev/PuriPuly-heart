@@ -1,0 +1,71 @@
+This policy covers the PuriPuly app and project-operated servers. External services have their own policies.
+
+1. Usage statistics and your choice
+
+- To estimate user numbers, the app sends a random identifier and the UTC activity date. The server stores a derived identifier with those dates, separately from account authentication. Statistics contain no conversations, audio, translations, or API keys.
+- Statistics are on by default for new installations. Declining on the installer's Privacy Policy page disables them before first launch without blocking installation. Settings lets you change this later; upgrades preserve your choice.
+- Turning statistics off stops transmission and removes the local identifier. Turning them back on creates a new one. Server records remain until cleanup, which removes activity more than 35 UTC days old; records for 36 dates including today may remain.
+
+2. Audio, translation, and integrations
+
+- Local models process data on your device. External recognition sends audio; external translation sends text and necessary context. Selected services and custom servers receive their configured authentication information. Their retention and training policies apply.
+- New installations select Bilibili's no-key Index-Translate 35B API at index-translate.bilibili.com. Requests are sent only for translations, and an ordinary translation may send the same request twice. If the service is unavailable, that translation fails and the selection stays unchanged. Free availability is not guaranteed.
+- Managed translation goes to OpenRouter and its inference provider with a user reference, not through the project's authentication server. Choose local models or disable the feature to avoid external processing.
+- VRChat context can include participant counts, not names or raw logs. OSC sends subtitles and controls to the configured destination and discovers and advertises services on the local network during automatic connection. Its default destination is local; Settings lets you change or disable it.
+
+3. Managed accounts and security
+
+Discord, QQ, and managed services process authentication data, account references, installation/device identifiers, and hardware hashes for access, entitlements, key delivery, and abuse prevention. Server records include entitlements, key issuance, rewards, and IP-based security information. These are separate from optional statistics and have different retention periods. Activity and key-issuance aggregates go to an operational Discord channel.
+
+4. Network activity even with statistics off
+
+The app checks GitHub for updates at startup and downloads models from services such as Hugging Face or ModelScope. Authentication and external features communicate independently of statistics. Local models and disabled statistics do not make the app fully offline. Image translation downloads a bold font for your language from GitHub or the gh-proxy.com mirror if needed.
+
+Update/download requests contain no statistics identifier, conversations, or audio, but recipients and Cloudflare infrastructure process IP addresses and ordinary request metadata. Deleting server records does not immediately remove backups or records from earlier versions.
+
+5. Local information and deletion
+
+Settings, models, and logs are stored mainly in %LOCALAPPDATA%\puripuly-heart. Runtime logs include recognized text and translations, with limits on record length. Basic and Detailed logging both mask known secret patterns, but sensitive prose may remain. Review and redact logs before sharing.
+
+Credentials are stored in Windows Credential Manager or encrypted files. Removing the app data folder does not remove all credentials or external-service records.
+
+6. Puri assistant and voluntary support reports
+
+Assistant requests
+
+Puri starts when you send a message, without a separate consent dialog. To classify a request, the project's relay sends your current message, excerpts of up to four recent messages, and short task summaries directly to Google's Gemini Decision 2. If Google is unavailable, the same data may go through OpenRouter to Perplexity's Decider V1.3.
+
+Replies come from OpenAI's Terra. If Terra reaches the daily routing threshold or is unavailable, Meta's Muse Ember 1.1 may reply through OpenRouter. Reply providers receive messages, necessary conversation/tool history, and allowlisted app-state and diagnostic summaries. If a free OpenRouter offering is unavailable, the same model's paid offering may be used on the project's account. Voice transcripts, translations, audio, raw logs, complete settings, and keys are not automatically included.
+
+Enter keys only in secure Settings fields, never chat. Known-pattern blocking cannot detect every secret. Puri history stays in app memory, separate from voice transcripts. Reset can retain this app run's report archive; restarting clears it.
+
+Broker authenticates the installation and issues a short-lived token. Relay receives a derived installation identifier (HMAC), not the raw ID, and passes it only to OpenAI as a safety identifier. Google and OpenRouter requests carry neither it nor the prompt-turn identifier, but message content is not anonymous. Required usage/cost/error accounting and random prompt-turn identifiers are separate from optional statistics. Daily limits count submitted prompt turns, not model calls or cost. Ordinary relay storage and logs retain no conversation content, setting values, or raw diagnostics.
+
+OpenAI store:false does not mean Zero Data Retention. According to its data controls, checked 2026-10-30:
+- API data is not used for training unless opted in.
+- Abuse-monitoring content can remain up to 30 days, or longer for legal or harm-prevention reasons.
+- Encrypted prompt-cache tensors can remain up to 24 hours.
+- Special retention controls require provider approval.
+https://developers.openai.com/api/docs/guides/your-data
+
+Google (classification) uses the free Gemini API tier: inputs and outputs may be used to improve Google products and read by human reviewers, and are kept for 55 days for abuse monitoring and required legal disclosures. Do not send personal, sensitive, or confidential information.
+https://aistudio.google.com/docs/terms
+
+OpenRouter (fallback) requests are sent with data_collection: deny, and Muse requests with store:false; neither guarantees zero retention. The free Decider endpoint is listed as not training on or retaining prompts. Muse may be hosted by Meta (30-day prompt retention) or Google Vertex (no routine retention, but abuse-monitoring retention is possible); neither is listed as training on prompts. Hosts and terms can change.
+https://openrouter.ai/docs/guides/privacy/data-collection
+
+Voluntary support reports
+
+Only clicking Send beside the disclosure uploads a report. A suggestion alone creates or uploads nothing. Reports contain:
+- This app run's entire Puri conversation, including before resets, tool calls/results, and notices; reasoning data is excluded.
+- Only the current app log, including recognized text and translations.
+- Metadata.
+
+Masking cannot remove all sensitive prose. Reports go to developer-only R2 storage with a 30-day lifecycle; deletion normally follows within about 24 hours after expiry. Discord notifications contain only the ticket, app version, compressed size, and diagnostic codes.
+
+Reports are limited to 25 MB compressed and three per installation per UTC day, separately from model usage. Failed delivery requires an explicit retry.
+Full policy: https://github.com/kapitalismho/PuriPuly-heart/blob/dev/PRIVACY.md
+
+7. Contact
+
+The project operator is kapitalismho on GitHub. Contact: https://github.com/kapitalismho/PuriPuly-heart

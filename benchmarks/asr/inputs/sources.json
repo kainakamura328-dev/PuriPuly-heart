@@ -1,0 +1,39 @@
+{
+  "revision": "issue603-r2",
+  "seed": "issue603-r2-source-only-01",
+  "languages": {
+    "en": {
+      "dataset": "The Edinburgh International Accents of English Corpus (EdAcc)", "revision": "v1.0", "split": "test", "license": "CC BY-SA 4.0",
+      "credit": "Ramon Sanabria, Nikolay Bogoychev, Nina Markl, Andrea Carmantini, Ondrej Klejch and Peter Bell, University of Edinburgh", "url": "https://doi.org/10.7488/ds/7914",
+      "archive": "https://datashare.ed.ac.uk/server/api/core/bitstreams/819f726e-1a65-4b3c-88d2-efdf0a7021ce/content", "archive_bytes": 5916732170, "archive_md5": "146b4b8026b5d0ce9611667c708456b3",
+      "conversation_regions": {"path": "edacc-conversation-regions.json", "sha256": "f2f4dcbddd74504d706de3185a3ad162730ea42b44eb3889a5ba5e6621dbad54"},
+      "reference": "Unmodified publisher test/text joined to official segments, utt2spk and STM; no CTM/GLM rewrite. Reviewed conversational intervals across all test recording parts use inclusive whole-turn IDs in chronological order, not keyword or time-only exclusions. Exclude identifiable collection slates, reading/setup, and recording management even inside dialogue; retain topical questions, social openings/farewells, ordinary communication repair and ambiguous ordinary speech. Mixed-channel primary clips may not overlap any other source turn, including an excluded one.",
+      "per_bin": 40, "caps": {"conversation": 8, "dyad": 8, "speaker": 5}, "anchors": {"name": "cartoon network|scotland|edinburgh", "number": "twenty twenty|nineteen ninety", "negation": "don't|didn't|wasn't|couldn't"}
+    },
+    "ja": {
+      "dataset": "SaSLaW", "revision": "30314ed88ed68e03e2c5a8a93d6ebb9f9eaba1e3", "split": "silent paired dialogue sessions", "license": "CC BY-NC 4.0",
+      "credit": "Osamu Take, Shinnosuke Takamichi, Kentaro Seki, Yoshiaki Bando and Hiroshi Saruwatari", "repo": "sarulab-speech/SaSLaW", "url": "https://github.com/sarulab-speech/SaSLaW",
+      "reference": "Publisher's same-stem transcript_segment: Whisper-large-v2 draft, manually corrected. Paired collaborative task dialogues. Primary duration is the actual published segment PCM (including publisher margins), not seg_info VAD duration. Whole-track bounds come from the RIFF data chunk; ambiguous joins, replay, and VAD overruns require a unique exact segment PCM match. Preserve original annotation endpoints even when they extend past physical EOF. Primary source environment silent; whole-dialogue replay recorded in moderate distant noise, noise-suppressed speech tracks.",
+      "per_bin": 40, "caps": {"conversation": 6, "dyad": 40, "speaker": 23}, "anchors": {"name": "東京駅|大阪駅|京都駅", "number": "[0-9０-９]+(円|時|枚|分)", "negation": "ません|じゃない|できない"},
+      "expansion": "selection-policy-ja.json", "self_replay": "replay-ja-self.json"
+    },
+    "ko": {
+      "dataset": "MagicHub Korean Conversational Speech Corpus (ASR-KCSC)", "revision": "364fb908b14b9e8383ef6bf9f7ebf5088ffddaf3", "split": "unpartitioned public corpus", "license": "CC BY-NC-ND 4.0; local noncommercial academic evaluation only; do not share derivative audio",
+      "credit": "Beijing Magic Data Technology Co., Ltd.", "repo": "MagicHub/korean-conversational-speech-corpus", "url": "https://magichub.com/datasets/korean-conversational-speech-corpus/",
+      "reference": "Publisher timed TXT; public documentation does not establish first-pass or correction method. Named speaker must match the track. Separated smartphone tracks; publisher topic may differ between tracks. Paired track annotation overlap is screened, not a listening audit.",
+      "per_bin": 40, "caps": {"conversation": 20, "dyad": 28, "speaker": 16}, "anchors": {"name": "신촌|홍대|강남|연남동", "number": "한 달|열두 시|두 달", "negation": "아니,|아닌데|않아"}
+    },
+    "zh": {
+      "dataset": "MagicData-RAMC", "revision": "OpenSLR 123, 2022-04-18", "split": "official test (first 43 by numeric date and recording ID)", "license": "CC BY-NC-ND 4.0; local noncommercial academic evaluation only; do not share derivative audio",
+      "credit": "Beijing Magic Data Technology Co., Ltd.", "url": "https://magichub.com/datasets/magicdata-ramc/", "archive": "https://www.openslr.org/resources/123/MagicData-RAMC.tar.gz", "archive_bytes": 15470673657, "split_reader": "https://github.com/MagicHub-io/MagicData-RAMC/blob/d03f1f4d7c130102ceb7cb3804c920e22011aa3d/asr/scripts/prepare_magicdata_180h.py",
+      "archive_sha256": "65d2ff24cc3cd1312d70a008387abea81fd24aa82ac52b18cd1f8630107dc3e5",
+      "test_partition": "DataPartition/test.tsv", "test_partition_sha256": "1e9560c4e00b996e05af9e10b22634b091b85d0e1c6db277ef852e5d1323a306",
+      "test_recordings": [
+        "CTS-CN-F2F-2019-11-04-387", "CTS-CN-F2F-2019-11-11-193", "CTS-CN-F2F-2019-11-11-198", "CTS-CN-F2F-2019-11-11-390", "CTS-CN-F2F-2019-11-11-423", "CTS-CN-F2F-2019-11-11-431", "CTS-CN-F2F-2019-11-11-716",
+        "CTS-CN-F2F-2019-11-15-3", "CTS-CN-F2F-2019-11-15-8", "CTS-CN-F2F-2019-11-15-9", "CTS-CN-F2F-2019-11-15-17", "CTS-CN-F2F-2019-11-15-26", "CTS-CN-F2F-2019-11-15-27", "CTS-CN-F2F-2019-11-15-37", "CTS-CN-F2F-2019-11-15-39", "CTS-CN-F2F-2019-11-15-45", "CTS-CN-F2F-2019-11-15-52", "CTS-CN-F2F-2019-11-15-53", "CTS-CN-F2F-2019-11-15-56", "CTS-CN-F2F-2019-11-15-65", "CTS-CN-F2F-2019-11-15-68", "CTS-CN-F2F-2019-11-15-73", "CTS-CN-F2F-2019-11-15-75", "CTS-CN-F2F-2019-11-15-77", "CTS-CN-F2F-2019-11-15-81", "CTS-CN-F2F-2019-11-15-82", "CTS-CN-F2F-2019-11-15-88", "CTS-CN-F2F-2019-11-15-91", "CTS-CN-F2F-2019-11-15-94", "CTS-CN-F2F-2019-11-15-100", "CTS-CN-F2F-2019-11-15-101", "CTS-CN-F2F-2019-11-15-105", "CTS-CN-F2F-2019-11-15-121", "CTS-CN-F2F-2019-11-15-123", "CTS-CN-F2F-2019-11-15-126", "CTS-CN-F2F-2019-11-15-128", "CTS-CN-F2F-2019-11-15-135", "CTS-CN-F2F-2019-11-15-138", "CTS-CN-F2F-2019-11-15-142", "CTS-CN-F2F-2019-11-15-144", "CTS-CN-F2F-2019-11-15-150", "CTS-CN-F2F-2019-11-15-151", "CTS-CN-F2F-2019-11-15-153"
+      ],
+      "reference": "Publisher timed multi-speaker TXT from mixed conversation. Authors report manual annotation and professional proofreading; publisher describes an AI-assisted platform. No rewriting of disfluencies or numeric forms.",
+      "per_bin": 40, "caps": {"conversation": 8, "dyad": 8, "speaker": 8}, "anchors": {"name": "北京|上海|广州|深圳|成都|武汉|南京", "number": "一百|两百|三百|[一二三四五六七八九十]+年|[0-9]+", "negation": "不可以|不能|没有|不是"}
+    }
+  }
+}

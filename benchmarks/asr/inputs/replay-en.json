@@ -1,0 +1,293 @@
+{
+  "language": "en",
+  "replay_window_id": "r2-en-EDACC-C08-352",
+  "duration_s": 120,
+  "source_session": "EDACC-C08",
+  "source_start_s": 352,
+  "source_end_s": 472,
+  "source_tracks": {
+    "edacc_v1.0/data/EDACC-C08.wav": "661d265886b39b8de3f57d7cd9cda28aad7b5dae28345743ad737b648c7cf787"
+  },
+  "mix_policy": "Original continuous mono source at unchanged offsets.",
+  "source_condition": "Original mixed conversation.",
+  "paths": {
+    "clean": "en/replay-clean.wav",
+    "noise15": "en/replay-noise15.wav"
+  },
+  "sha256": {
+    "clean": "57334ca6d30b1fa621be55d2f10ebf215a68e2ded757ba1f67d513c4e727832f",
+    "noise15": "aa68c10631da78f8599405ea400bcb120cfbb22b089f67fe3f01b8b7f6fd2c9e"
+  },
+  "noise": {
+    "snr_target_db": 15,
+    "pcm16_snr_db": 14.999998028779524,
+    "joint_gain": 1.0,
+    "seed": 12649455651848869963
+  },
+  "turns": [
+    {
+      "id": "en-EDACC-C08-000000073",
+      "offset_s": 0.11000000000001364,
+      "duration_s": 0.2799999999999727,
+      "speech_end_s": 0.38999999999998636,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "yeah",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000073",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000074",
+      "offset_s": 1.2200000000000273,
+      "duration_s": 1.75,
+      "speech_end_s": 2.9700000000000273,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "do you wanna describe what scooby doo was",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000074",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000075",
+      "offset_s": 4.199999999999989,
+      "duration_s": 1.9300000000000068,
+      "speech_end_s": 6.1299999999999955,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "honestly even now i can't describe it",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000075",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000076",
+      "offset_s": 6.139999999999986,
+      "duration_s": 0.12999999999999545,
+      "speech_end_s": 6.269999999999982,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "uh",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000076",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000077",
+      "offset_s": 6.3799999999999955,
+      "duration_s": 1.1800000000000068,
+      "speech_end_s": 7.560000000000002,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "it's a force of nature",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000077",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000078",
+      "offset_s": 8.470000000000027,
+      "duration_s": 2.0499999999999545,
+      "speech_end_s": 10.519999999999982,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "yeah it's really quite something",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000078",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000079",
+      "offset_s": 10.990000000000009,
+      "duration_s": 0.15999999999996817,
+      "speech_end_s": 11.149999999999977,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "yeah",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000079",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000080",
+      "offset_s": 11.110000000000014,
+      "duration_s": 2.1100000000000136,
+      "speech_end_s": 13.220000000000027,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "i think i'm gonna give it a shot i'll give it a shot",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000080",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000081",
+      "offset_s": 13.779999999999973,
+      "duration_s": 0.6100000000000136,
+      "speech_end_s": 14.389999999999986,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "yeah that'll be good",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000081",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000082",
+      "offset_s": 14.350000000000023,
+      "duration_s": 45.81999999999999,
+      "speech_end_s": 60.170000000000016,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "the idea is there's this mystery gang these five people and one talking dog and they'd go and solve mysteries and there'd be like some person dressed up as a monster or ghost terrorizing some neighborhood or something and they'd um try and find out who it was they'd get someone someone would call them in like help we need to solve this and they'd be like okay we're here to help and at the end they'd always reveal the person they had to catch them in a big elaborate plan take their mask off and it would be one of the people that had called them for help something like that it was always quite funny and it was always quite silly it had a very slap stick way of running and eating as well it was a very enjoyable tv show",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000082",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000083",
+      "offset_s": 61.95999999999998,
+      "duration_s": 0.7600000000000477,
+      "speech_end_s": 62.72000000000003,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "very very good",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000083",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000084",
+      "offset_s": 63.75999999999999,
+      "duration_s": 2.980000000000018,
+      "speech_end_s": 66.74000000000001,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "yeah did you not did you watch lazy town",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000084",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000085",
+      "offset_s": 67.87,
+      "duration_s": 1.0600000000000023,
+      "speech_end_s": 68.93,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "no not that much",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000085",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000086",
+      "offset_s": 70.06,
+      "duration_s": 4.240000000000009,
+      "speech_end_s": 74.30000000000001,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "any animated ones as a child like ben tens",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000086",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000087",
+      "offset_s": 75.38,
+      "duration_s": 0.37000000000000455,
+      "speech_end_s": 75.75,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "no",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000087",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000088",
+      "offset_s": 76.43,
+      "duration_s": 0.5500000000000114,
+      "speech_end_s": 76.98000000000002,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "wow",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000088",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000089",
+      "offset_s": 78.76999999999998,
+      "duration_s": 6.069999999999993,
+      "speech_end_s": 84.83999999999997,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "yeah i i know i was like one of the one of the many people that hasn't actually seen an episode of ben ten",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000089",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000090",
+      "offset_s": 84.98000000000002,
+      "duration_s": 3.7899999999999636,
+      "speech_end_s": 88.76999999999998,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "oh my goodness ben ten is such a great show there's no way you haven't seen that",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000090",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000091",
+      "offset_s": 88.83999999999997,
+      "duration_s": 1.0600000000000023,
+      "speech_end_s": 89.89999999999998,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "it just sounds awful",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000091",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000092",
+      "offset_s": 90.27999999999997,
+      "duration_s": 1.6900000000000546,
+      "speech_end_s": 91.97000000000003,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "it's so good the kid can",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000092",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000093",
+      "offset_s": 91.87,
+      "duration_s": 0.7599999999999909,
+      "speech_end_s": 92.63,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "a lad's got a watch",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000093",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000094",
+      "offset_s": 92.56,
+      "duration_s": 0.4300000000000068,
+      "speech_end_s": 92.99000000000001,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "yeah",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000094",
+      "speaker_id": "EDACC-C08-A"
+    },
+    {
+      "id": "en-EDACC-C08-000000095",
+      "offset_s": 92.94999999999999,
+      "duration_s": 0.4300000000000068,
+      "speech_end_s": 93.38,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "okay",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000095",
+      "speaker_id": "EDACC-C08-B"
+    },
+    {
+      "id": "en-EDACC-C08-000000096",
+      "offset_s": 93.97000000000003,
+      "duration_s": 25.569999999999993,
+      "speech_end_s": 119.54000000000002,
+      "speech_end_method": "Publisher annotation end (JA publisher VAD), not a listened endpoint.",
+      "reference_available": true,
+      "reference": "he can he can press his watch and then turn into any of these ten heroes but it's like i think it's random at least it's random in the first series well it's random at some part and they're all really cool ones and they had lots of spin off games based on it which were all really fun to play i was a big ben ten fan i can't believe you didn't watch ben ten peppa pig or is that too young for you to even remember",
+      "source_annotation": "edacc_v1.0/test/text#EDACC-C08-000000096",
+      "speaker_id": "EDACC-C08-A"
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+name: Native Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, for example v2.8.2
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-native-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.14.10"
+  UV_VERSION: "0.13.12"
+  INNOSETUP_VERSION: "7.1.1"
+  VULKAN_SDK_VERSION: "1.4.350.0"
+  NATIVE_INPUT_ROOT: C:\d177\native-integration\release\inputs
+  NATIVE_BUILD_ROOT: C:\d177\native-integration\release\build
+  NATIVE_OUTPUT_ROOT: C:\d177\native-integration\release\dist
+
+jobs:
+  verify-version:
+    name: Verify native tag and version sync
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.sync.outputs.version }}
+      tag: ${{ steps.sync.outputs.tag }}
+      source-sha: ${{ steps.sync.outputs.source-sha }}
+    steps:
+      - name: Require the dev branch
+        run: test "$GITHUB_REF" = refs/heads/dev
+
+      - name: Checkout native release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Validate native tag and project versions
+        id: sync
+        env:
+          TAG_NAME: ${{ inputs.tag }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import subprocess
+          import tomllib
+          from pathlib import Path
+
+          tag = os.environ["TAG_NAME"]
+          match = re.fullmatch(r"v(\d+\.\d+\.\d+)", tag)
+          if match is None:
+              raise SystemExit(f"Expected vMAJOR.MINOR.PATCH tag, found {tag!r}")
+          version = match.group(1)
+          source_sha = subprocess.check_output(
+              ["git", "rev-parse", "HEAD"], text=True
+          ).strip()
+          tag_sha = subprocess.check_output(
+              ["git", "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}"], text=True
+          ).strip()
+          if source_sha != tag_sha:
+              raise SystemExit("Checkout does not match the selected native release tag")
+          root = Path(".")
+          versions = {"tag": version}
+          for filename in (
+              "pyproject.toml",
+              "native/overlay/Cargo.toml",
+              "native/voice_input/Cargo.toml",
+              "native/asr_worker/Cargo.toml",
+              "native/kanaria_asr_worker/Cargo.toml",
+          ):
+              payload = tomllib.loads((root / filename).read_text(encoding="utf-8"))
+              section = "project" if filename == "pyproject.toml" else "package"
+              versions[filename] = payload[section]["version"]
+          for filename, pattern in (
+              ("src/puripuly_heart/__init__.py", r'^__version__\s*=\s*"([^"]+)"'),
+              ("installer/application-identity.iss", r'^#define\s+MyAppVersion\s+"([^"]+)"'),
+          ):
+              matched = re.search(
+                  pattern, (root / filename).read_text(encoding="utf-8"), re.MULTILINE
+              )
+              if matched is None:
+                  raise SystemExit(f"Could not read version from {filename}")
+              versions[filename] = matched.group(1)
+          if len(set(versions.values())) != 1:
+              raise SystemExit(f"Version mismatch: {versions}")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"version={version}\ntag={tag}\nsource-sha={source_sha}\n")
+          print(f"Native version sync OK: {tag} at {source_sha}")
+          PY
+
+  build-installer:
+    name: Build native Windows installer
+    runs-on: windows-2025
+    needs: verify-version
+    env:
+      LIBCLANG_PATH: ${{ github.workspace }}\.venv\Lib\site-packages\clang\native
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+    steps:
+      - name: Checkout verified native source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.verify-version.outputs.source-sha }}
+          persist-credentials: false
+
+      - name: Setup UV environment
+        uses: ./.github/actions/setup-uv-environment
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          uv-version: ${{ env.UV_VERSION }}
+          sync-args: --extra build
+
+      - name: Prepare pinned native inputs and Flet cache
+        shell: pwsh
+        run: |
+          ./scripts/ci/prepare-native-release-inputs.ps1 `
+            -PinnedInputRoot $env:NATIVE_INPUT_ROOT
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: "1.99.1"
+
+      - name: Setup Vulkan SDK
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "vulkan-sdk.exe"
+          $sdkRoot = "C:\d177\native-integration\release\vulkan-sdk"
+          Invoke-WebRequest `
+            -Uri "https://sdk.lunarg.com/sdk/download/$env:VULKAN_SDK_VERSION/windows/vulkan_sdk.exe?Human=true" `
+            -OutFile $installer
+          $install = Start-Process `
+            -FilePath $installer `
+            -ArgumentList @(
+              "--root", $sdkRoot,
+              "--accept-licenses", "--default-answer", "--confirm-command", "install", "copy_only=1"
+            ) `
+            -Wait -PassThru
+          if ($install.ExitCode -ne 0) {
+            throw "Vulkan SDK installer failed with exit code $($install.ExitCode)"
+          }
+          foreach ($requiredPath in @(
+            "$sdkRoot\Include\vulkan\vulkan.h",
+            "$sdkRoot\Lib\vulkan-1.lib",
+            "$sdkRoot\Bin\glslc.exe",
+            "$sdkRoot\Lib\cmake\SPIRV-Headers\SPIRV-HeadersConfig.cmake"
+          )) {
+            if (-not (Test-Path $requiredPath)) {
+              throw "Vulkan SDK file not found: $requiredPath"
+            }
+          }
+          "VULKAN_SDK=$sdkRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CMAKE_PREFIX_PATH=$sdkRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "$sdkRoot\Bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Identify native compiler caches
+        id: compiler-cache
+        shell: pwsh
+        env:
+          NATIVE_BUILD_CONFIG: ${{ hashFiles('rust-toolchain.toml', '.cargo/config', '.cargo/config.toml', 'scripts/ci/build-native-experimental.ps1', 'scripts/ci/build-asr-worker-release.ps1', 'scripts/ci/build-voice-input-release.ps1', 'native/asr_worker/build.rs', 'native/asr_worker/cmake/**', 'native/overlay/build.rs', 'native/voice_input/build.rs', 'native/windows_version.rs') }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products "*" -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $env:NATIVE_TOOLCHAIN = @(
+            (rustc --version --verbose)
+            (cargo --version --verbose)
+            (Get-Command cmake).Source
+            (cmake --version)[0]
+            $vs
+            (Get-Content -LiteralPath (Join-Path $vs "VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt"))
+            (Get-ChildItem -Name -Directory (Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\Lib") | Sort-Object)
+          ) -join "`n"
+          @'
+          import hashlib
+          import json
+          import os
+          import tomllib
+          from importlib.metadata import version
+          from pathlib import Path
+
+          common = [os.environ[name] for name in (
+              "NATIVE_TOOLCHAIN", "NATIVE_BUILD_CONFIG", "ImageOS", "ImageVersion",
+              "GITHUB_WORKSPACE", "CARGO_HOME", "LOCALAPPDATA", "TEMP",
+              "NATIVE_BUILD_ROOT", "LIBCLANG_PATH", "CMAKE_POLICY_VERSION_MINIMUM",
+          )]
+          common.append(version("libclang"))
+          common.append({
+              name: value for name, value in os.environ.items()
+              if name.startswith(("CARGO_BUILD_", "CARGO_PROFILE_", "CARGO_TARGET_", "CMAKE_"))
+              or name in ("CARGO_ENCODED_RUSTFLAGS", "RUSTFLAGS", "CL", "_CL_", "LINK", "_LINK_")
+          })
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              for crate, target_dir in (("asr_worker", "asr"), ("overlay", "overlay-target"), ("voice_input", "overlay-target")):
+                  root = Path("native") / crate
+                  manifest = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
+                  lock = tomllib.loads((root / "Cargo.lock").read_text(encoding="utf-8"))
+                  package = manifest["package"]
+                  del package["version"]
+                  for entry in lock["package"]:
+                      if entry["name"] == package["name"] and "source" not in entry:
+                          del entry["version"]
+                  settings = ["x86_64-pc-windows-msvc", "release", manifest, lock]
+                  if crate == "asr_worker":
+                      settings.extend((os.environ["VULKAN_SDK_VERSION"], os.environ["VULKAN_SDK"]))
+                  digest = hashlib.sha256(json.dumps([common, settings], sort_keys=True).encode()).hexdigest()
+                  output.write(f"{crate}={digest}\n")
+                  print(f"Native compiler cache: {os.environ['GITHUB_REF']} {Path(os.environ['NATIVE_BUILD_ROOT']) / target_dir}")
+          '@ | & .\.venv\Scripts\python.exe -
+
+      - name: Cache ASR worker compilation
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ${{ env.NATIVE_BUILD_ROOT }}\asr
+            ${{ env.CARGO_HOME }}\git\db\transcribe.cpp-*
+            ${{ env.CARGO_HOME }}\git\checkouts\transcribe.cpp-*
+          key: native-release-asr-v1-${{ steps.compiler-cache.outputs.asr_worker }}
+
+      - name: Cache overlay and voice input compilation
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ env.NATIVE_BUILD_ROOT }}\overlay-target
+          key: native-release-overlay-v1-${{ steps.compiler-cache.outputs.overlay }}-${{ steps.compiler-cache.outputs.voice_input }}
+
+      - name: Prepare pinned portable Inno Setup
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "innosetup-$env:INNOSETUP_VERSION-x64.exe"
+          $compilerRoot = Join-Path $env:RUNNER_TEMP "Inno Setup $env:INNOSETUP_VERSION"
+          $releaseTag = "is-" + $env:INNOSETUP_VERSION.Replace(".", "_")
+          Invoke-WebRequest `
+            -Uri "https://github.com/jrsoftware/issrc/releases/download/$releaseTag/innosetup-$env:INNOSETUP_VERSION-x64.exe" `
+            -OutFile $installer
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/PORTABLE=1", "/VERYSILENT", "/CURRENTUSER", "/SP-", "/SUPPRESSMSGBOXES",
+            "/NORESTART", "/NOICONS", "/TASKS=", "/DIR=`"$compilerRoot`""
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) {
+            throw "Inno Setup portable extraction failed with exit code $($install.ExitCode)"
+          }
+          $compiler = Join-Path $compilerRoot "ISCC.exe"
+          if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
+            throw "Inno Setup compiler not found: $compiler"
+          }
+          "INNOSETUP_COMPILER=$compiler" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Build native release artifacts
+        shell: pwsh
+        run: |
+          ./scripts/ci/build-native-release-artifacts.ps1 `
+            -ToolPython (Join-Path $PWD ".venv/Scripts/python.exe") `
+            -PinnedInputRoot $env:NATIVE_INPUT_ROOT `
+            -PythonEmbedArchive (Join-Path $env:NATIVE_INPUT_ROOT "python-$env:PYTHON_VERSION-embed-amd64.zip") `
+            -SoxrBuildEnvironment (Join-Path $PWD ".venv") `
+            -BuildRoot $env:NATIVE_BUILD_ROOT `
+            -OutputDir $env:NATIVE_OUTPUT_ROOT `
+            -InstallerOutputDir "installer_output/native" `
+            -InnoSetupVersion $env:INNOSETUP_VERSION `
+            -InnoSetupCompiler $env:INNOSETUP_COMPILER
+
+      - name: Upload native release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-release-artifacts
+          path: installer_output/native/PuriPulyHeart-Setup-${{ needs.verify-version.outputs.version }}.exe
+          if-no-files-found: error
+
+  publish-release:
+    name: Create native GitHub draft release
+    runs-on: ubuntu-latest
+    needs:
+      - verify-version
+      - build-installer
+    permissions:
+      contents: write
+    env:
+      APP_VERSION: ${{ needs.verify-version.outputs.version }}
+      RELEASE_TAG: ${{ needs.verify-version.outputs.tag }}
+    steps:
+      - name: Checkout verified native source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.verify-version.outputs.source-sha }}
+          persist-credentials: false
+
+      - name: Download native release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: native-release-artifacts
+          path: native-release-artifacts
+
+      - name: Render native release body
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          installer = f"PuriPulyHeart-Setup-{os.environ['APP_VERSION']}.exe"
+          template = Path(".github/release-template.md").read_text(encoding="utf-8")
+          Path("native-release-body.md").write_text(
+              template.replace("{{INSTALLER_EXE}}", installer), encoding="utf-8"
+          )
+          PY
+
+      - name: Refuse staging to a published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          releases=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100")
+          jq -e --arg tag "$RELEASE_TAG" '
+            if type != "array" or length == 0 or
+              (all(.[]; type == "array" and all(.[]; type == "object" and
+                (.tag_name | type == "string") and (.draft | type == "boolean"))) | not)
+            then error("Invalid GitHub release list")
+            elif any(.[][]; .tag_name == $tag and .draft == false)
+            then error("Refusing to stage an already published release: \($tag)")
+            else true end
+          ' <<<"$releases" >/dev/null
+
+      - name: Create native draft release
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TAG }}
+          draft: true
+          body_path: native-release-body.md
+          fail_on_unmatched_files: true
+          files: |
+            native-release-artifacts/PuriPulyHeart-Setup-${{ env.APP_VERSION }}.exe

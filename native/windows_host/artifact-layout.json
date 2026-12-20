@@ -1,0 +1,23 @@
+{
+  "schema": "puripuly-heart/native-artifact-layout/v1",
+  "host_executable": "PuriPulyHeart.exe",
+  "console_executable": "puripuly.exe",
+  "python_executable": "python.exe",
+  "application_root": "app",
+  "python_archive": "app/python.zip",
+  "dependency_root": "site-packages",
+  "stdlib_root": "Lib",
+  "stdlib_archive": "python314.zip",
+  "extension_dll_root": "DLLs",
+  "native_runtime_root": ".",
+  "soxr_runtime_root": "site-packages/soxr",
+  "soxr_compliance_root": "third_party/soxr",
+  "llama_runtime_root": "_runtime/llama.cpp-b12774",
+  "overlay_executable": "PuriPulyHeartOverlay.exe",
+  "voice_input_executable": "PuriPulyHeartVoiceInput.exe",
+  "asr_worker_executable": "PuriPulyHeartASRWorker.exe",
+  "kanaria_worker_executable": "kanaria_asr_worker/PuriPulyHeartKanariaASRWorker.exe",
+  "kanaria_ort_dll": "kanaria_asr_worker/onnxruntime.dll",
+  "openvr_dll": "openvr_api.dll",
+  "artifact_manifest": "native-artifact-manifest.json"
+}

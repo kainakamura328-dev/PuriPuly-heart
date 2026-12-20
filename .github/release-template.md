@@ -1,0 +1,17 @@
+## How to download
+Download `{{INSTALLER_EXE}}` from the Assets section below, then run it.
+
+## How to use
+- [English](https://github.com/kapitalismho/PuriPuly-heart/blob/dev/README.md#using-your-own-api-keys)
+- [한국어](https://github.com/kapitalismho/PuriPuly-heart/blob/dev/docs/readme/README.ko.md#자신의-api-키-사용하기)
+- [日本語](https://github.com/kapitalismho/PuriPuly-heart/blob/dev/docs/readme/README.ja.md#自分のapiキーを使う)
+- [简体中文](https://github.com/kapitalismho/PuriPuly-heart/blob/dev/docs/readme/README.zh-CN.md#使用您自己的-api-密钥)
+- [Русский](https://github.com/kapitalismho/PuriPuly-heart/blob/dev/docs/readme/README.ru.md#свои-api-ключи)
+
+
+## Change logs
+
+---
+**If PuriPuly has made your world a bit wider,
+please consider hitting the ⭐ Star button at the top of the GitHub page.
+It would mean a lot**
