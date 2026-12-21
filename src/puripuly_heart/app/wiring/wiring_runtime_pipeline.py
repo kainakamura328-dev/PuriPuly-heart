@@ -72,6 +72,9 @@ from puripuly_heart.core.runtime.self_capture import SelfCaptureSessionOwner
 from puripuly_heart.core.runtime.stt_session_projection import SttSessionStateProjection
 from puripuly_heart.core.self_capture import SelfCaptureSessionConfig
 from puripuly_heart.core.storage.secrets import SecretStore
+from puripuly_heart.core.tts.cloudflare_workers_ai import CloudflareWorkersAITTSProvider
+from puripuly_heart.core.tts.playback import SoundDevicePlayback
+from puripuly_heart.core.tts.runtime import SelfTurnTTSRuntime
 from puripuly_heart.core.vrchat_scene_service import VrchatSceneService
 from puripuly_heart.domain.events import UIEvent
 from puripuly_heart.domain.models import ChannelId
@@ -196,6 +199,7 @@ class RuntimePipelineResourceOwner:
     pending_llm: object | None = None
     sender: VrchatOscUdpSender | None = None
     output_runtime: OutputRuntime | None = None
+    self_tts_runtime: SelfTurnTTSRuntime | None = None
     self_runtime: ChannelRuntime | None = None
     peer_runtime: ChannelRuntime | None = None
     self_translation_channel: SelfTranslationChannelOwner | None = None
@@ -246,6 +250,7 @@ class RuntimePipelineResourceOwner:
                     self.pending_llm,
                     self.sender,
                     self.output_runtime,
+                    self.self_tts_runtime,
                     self.self_runtime,
                     self.peer_runtime,
                     self.self_translation_channel,
@@ -266,7 +271,25 @@ class RuntimePipelineResourceOwner:
         runtime = self.output_runtime
         if runtime is None:
             raise RuntimeError("runtime pipeline output owner is unavailable")
+
+        # Existing translation output starts independently of TTS.
         await runtime.start(auto_flush_chatbox=auto_flush_chatbox)
+
+        tts_runtime = self.self_tts_runtime
+        if tts_runtime is None:
+            return
+
+        try:
+            await tts_runtime.start()
+        except Exception:
+            logging.getLogger(__name__).exception(
+                "TTS startup failed; existing translation output remains active"
+            )
+            with contextlib.suppress(Exception):
+                await tts_runtime.close()
+
+            if self.self_tts_runtime is tts_runtime:
+                self.self_tts_runtime = None
 
     async def open_self_ingress(self) -> None:
         channel_owner = self.self_translation_channel
@@ -372,12 +395,30 @@ class RuntimePipelineResourceOwner:
             self.translation_turns = None
 
     async def close_output(self) -> None:
-        owner = self.output_runtime
-        if owner is None:
-            return
-        await owner.close()
-        if self.output_runtime is owner:
-            self.output_runtime = None
+        failures: list[BaseException] = []
+
+        tts_owner = self.self_tts_runtime
+        if tts_owner is not None:
+            try:
+                await tts_owner.close()
+            except BaseException as exc:
+                failures.append(exc)
+            finally:
+                if self.self_tts_runtime is tts_owner:
+                    self.self_tts_runtime = None
+
+        output_owner = self.output_runtime
+        if output_owner is not None:
+            try:
+                await output_owner.close()
+            except BaseException as exc:
+                failures.append(exc)
+            finally:
+                if self.output_runtime is output_owner:
+                    self.output_runtime = None
+
+        if failures:
+            raise BaseExceptionGroup("runtime pipeline output cleanup failed", failures)
 
     async def close_self_channel(self) -> None:
         owner = self.self_translation_channel
@@ -935,6 +976,40 @@ async def _compose_runtime_pipeline(
         diagnostics=translation_diagnostics,
         clock=clock,
     )
+
+    # Cloudflare Workers AI is the default TTS provider.
+    # TTS is optional: missing credentials must not affect translation.
+    cloudflare_account_id = secrets.get("cloudflare_workers_ai_account_id")
+    cloudflare_api_token = secrets.get("cloudflare_workers_ai_api_token")
+
+    if cloudflare_account_id and cloudflare_api_token:
+        try:
+            self_tts_runtime = SelfTurnTTSRuntime(
+                provider=CloudflareWorkersAITTSProvider(
+                    account_id=cloudflare_account_id,
+                    api_token=cloudflare_api_token,
+                ),
+                playback=SoundDevicePlayback(),
+            )
+            resources.self_tts_runtime = self_tts_runtime
+            translation_output_projection.self_turn_tts_enqueue = (
+                self_tts_runtime.enqueue
+            )
+            logging.getLogger(__name__).info(
+                "Cloudflare Workers AI TTS initialized"
+            )
+        except Exception:
+            logging.getLogger(__name__).exception(
+                "Cloudflare Workers AI TTS initialization failed; "
+                "translation pipeline will continue without TTS"
+            )
+            resources.self_tts_runtime = None
+            translation_output_projection.self_turn_tts_enqueue = None
+    elif cloudflare_account_id or cloudflare_api_token:
+        logging.getLogger(__name__).warning(
+            "Cloudflare Workers AI TTS is disabled because its credentials are incomplete"
+        )
+
     llm_runtime = ProviderRuntimeHandle(
         name="llm",
         provider=llm,

@@ -1396,6 +1396,26 @@ class SettingsView(ft.Column):
                 self.show_snackbar(msg, bg) if self.show_snackbar else None
             ),
         )
+        self._cloudflare_account_id = ApiKeyField(
+            "settings.cloudflare_account_id",
+            "cloudflare_workers_ai_account_id",
+            "cloudflare_workers_ai",
+            on_save=self._on_secret_change,
+            show_snackbar=lambda msg, bg: (
+                self.show_snackbar(msg, bg) if self.show_snackbar else None
+            ),
+            show_status=False,
+        )
+        self._cloudflare_api_token = ApiKeyField(
+            "settings.cloudflare_api_token",
+            "cloudflare_workers_ai_api_token",
+            "cloudflare_workers_ai",
+            on_save=self._on_secret_change,
+            show_snackbar=lambda msg, bg: (
+                self.show_snackbar(msg, bg) if self.show_snackbar else None
+            ),
+            show_status=False,
+        )
         self._peer_auto_languages_title = ft.Text(
             t("settings.peer_auto_languages.title"),
             size=24,
@@ -1530,6 +1550,8 @@ class SettingsView(ft.Column):
                 self._elevenlabs_scribe_key,
                 self._gemini_key,
                 self._soniox_key,
+                self._cloudflare_account_id,
+                self._cloudflare_api_token,
                 self._deepseek_key,
                 self._openai_key,
                 self._qwen_api_host_row,
@@ -4741,6 +4763,10 @@ class SettingsView(ft.Column):
                 elevenlabs_scribe_key.value = snapshot.elevenlabs_scribe_api_key
         if snapshot.soniox_api_key is not None:
             self._soniox_key.value = snapshot.soniox_api_key
+        if snapshot.cloudflare_workers_ai_account_id is not None:
+            self._cloudflare_account_id.value = snapshot.cloudflare_workers_ai_account_id
+        if snapshot.cloudflare_workers_ai_api_token is not None:
+            self._cloudflare_api_token.value = snapshot.cloudflare_workers_ai_api_token
         if snapshot.photo_api_key is not None:
             self._photo_server_key.value = snapshot.photo_api_key
         if snapshot.local_llm_api_key is not None:
@@ -6322,6 +6348,18 @@ class SettingsView(ft.Column):
     def _on_secret_change(self, key: str, value: str) -> object:
         if self._provider_snapshot is None or not self._config_path:
             return False
+
+        # Cloudflare Workers AI credentials are application-level TTS
+        # credentials, not provider-verification credentials. Persist them
+        # directly through SettingsSecretsPort instead of routing them
+        # through ProviderSecretChangeOwner, whose provider map is limited
+        # to the existing STT/LLM providers.
+        if key in {
+            "cloudflare_workers_ai_account_id",
+            "cloudflare_workers_ai_api_token",
+        }:
+            return self._write_secret_value(key, value)
+
         if self.on_provider_secret_change is not None:
             return self.on_provider_secret_change(key, value)
 
