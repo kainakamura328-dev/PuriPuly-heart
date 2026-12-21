@@ -128,6 +128,15 @@ class SettingsSecretsOwner:
                     secondary_diagnostics=secondary_diagnostics,
                 ),
             )
+            snapshot = replace(
+                snapshot,
+                cloudflare_workers_ai_account_id=store.get(
+                    "cloudflare_workers_ai_account_id"
+                ) or "",
+                cloudflare_workers_ai_api_token=store.get(
+                    "cloudflare_workers_ai_api_token"
+                ) or "",
+            )
         except Exception as exc:
             return SettingsSecretLoadResult(
                 snapshot=snapshot,

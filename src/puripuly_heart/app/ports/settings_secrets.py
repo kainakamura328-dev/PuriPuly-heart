@@ -20,6 +20,8 @@ class SettingsSecretKey(StrEnum):
     CUSTOM_STT_API_KEY = "custom_stt_api_key"
     ALIBABA_API_KEY_BEIJING = "alibaba_api_key_beijing"
     ALIBABA_API_KEY_SINGAPORE = "alibaba_api_key_singapore"
+    CLOUDFLARE_ACCOUNT_ID = "cloudflare_workers_ai_account_id"
+    CLOUDFLARE_API_TOKEN = "cloudflare_workers_ai_api_token"
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -36,6 +38,8 @@ class SettingsSecretSnapshot:
     custom_stt_api_key: str | None = None
     alibaba_api_key_beijing: str | None = None
     alibaba_api_key_singapore: str | None = None
+    cloudflare_workers_ai_account_id: str | None = None
+    cloudflare_workers_ai_api_token: str | None = None
 
 
 @dataclass(frozen=True, slots=True, repr=False)

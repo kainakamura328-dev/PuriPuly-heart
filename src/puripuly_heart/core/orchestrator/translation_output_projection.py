@@ -61,6 +61,7 @@ from puripuly_heart.domain.models import (
 )
 from puripuly_heart.domain.readings import ReadingContext
 
+
 if TYPE_CHECKING:
     from puripuly_heart.core.runtime.direct_voice import DirectVoiceSnapshot
 
@@ -1031,6 +1032,18 @@ class TranslationOutputProjectionOwner:
     ui_messages: TranslationUiMessagePort = field(repr=False)
     diagnostics: TranslationLatencyDiagnosticsOwner = field(repr=False)
     clock: Clock
+
+    #kai nakamura modify start
+
+    self_turn_tts_enqueue: Callable[
+        [SelfTurnPresentation, TranslationRuntimeConfigSnapshot], None
+    ] | None = field(default=None, repr=False)
+    self_tts_dedup_capacity: int = 4096
+    _self_tts_enqueued: OrderedDict[
+        tuple[int, UUID, int, str, str], None
+    ] = field(default_factory=OrderedDict, init=False, repr=False)
+
+    #end
     self_turn_tombstone_capacity: int = 4096
     reserve_direct_voice_turn: Callable[[ChannelId], tuple[int, int]] | None = field(
         default=None, repr=False
@@ -1067,6 +1080,8 @@ class TranslationOutputProjectionOwner:
     def __post_init__(self) -> None:
         if self.self_turn_tombstone_capacity < 1:
             raise ValueError("self_turn_tombstone_capacity must be positive")
+        if self.self_tts_dedup_capacity < 1:
+            raise ValueError("self_tts_dedup_capacity must be positive")
         self.output_runtime.bind_peer_overlay_delivery_observer(self._observe_peer_overlay_delivery)
         self.output_runtime.bind_self_stream_delivery_observer(self._observe_self_stream_delivery)
 
@@ -1921,8 +1936,56 @@ class TranslationOutputProjectionOwner:
                 ),
             )
         )
+      
         self.diagnostics.retain_latency_until_output("self", snapshot.utterance_id)
         await self.output_runtime.publish_self_turn(snapshot, config_snapshot.value)
+
+        
+        # kai nakamura modify start
+        if (
+            self.self_turn_tts_enqueue is not None
+            and snapshot.status == "complete"
+            and snapshot.source_closed
+        ):
+            target_language = config_snapshot.value.target_language
+
+            target = next(
+                (
+                    item
+                    for item in snapshot.targets
+                    if item.target_language == target_language
+                    and item.source_revision == snapshot.source_revision
+                    and item.status == "ready"
+                    and item.translation is not None
+                    and item.translation.translated_text.strip()
+                ),
+                None,
+            )
+
+            if target is not None:
+                translated_text = target.translation.translated_text.strip()
+                dedup_key = (
+                    snapshot.turn_generation,
+                    snapshot.utterance_id,
+                    snapshot.source_revision,
+                    target_language,
+                    translated_text,
+                )
+
+                if dedup_key not in self._self_tts_enqueued:
+                    try:
+                        self.self_turn_tts_enqueue(snapshot, config_snapshot)
+                    except Exception:
+                        logging.getLogger(__name__).exception(
+                            "Failed to enqueue self-turn TTS output"
+                        )
+                    else:
+                        self._self_tts_enqueued[dedup_key] = None
+                        while len(self._self_tts_enqueued) > self.self_tts_dedup_capacity:
+                            self._self_tts_enqueued.popitem(last=False)
+        # kai nakamura modify end
+
+
 
     async def _project_self_caption(
         self,

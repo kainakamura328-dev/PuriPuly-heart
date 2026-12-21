@@ -120,6 +120,8 @@
   "settings.deepgram_api_key": "Deepgram API Key",
   "settings.elevenlabs_scribe_api_key": "ElevenLabs Scribe API Key",
   "settings.soniox_api_key": "Soniox API Key",
+  "settings.cloudflare_account_id": "Cloudflare Workers AI Account ID",
+  "settings.cloudflare_api_token": "Cloudflare Workers AI API Token",
   "settings.peer_auto_languages.title": "Language Auto-Detection Hint",
   "settings.peer_auto_languages.add": "Add language",
   "dashboard.peer_source.automatic": "Automatic detection",

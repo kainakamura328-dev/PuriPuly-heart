@@ -72,8 +72,8 @@ DEALINGS IN THE SOFTWARE.
 
 ----
 
-indexmap 2.14.0 — LICENSE-MIT
-Source: https://static.crates.io/crates/indexmap/indexmap-2.14.0.crate
+indexmap 0.1.0 — LICENSE-MIT
+Source: https://static.crates.io/crates/indexmap/indexmap-0.1.0.crate
 SHA-256: d466e9454f08e4a911e14806c24e16fba1b4c121d1ea474396f396069cf949d9
 
 Copyright (c) 2016--2017
